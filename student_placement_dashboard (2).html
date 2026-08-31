@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Placement Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #16233F;
+    --navy-deep: #0E1830;
+    --paper: #F6F3EC;
+    --paper-panel: #FFFFFF;
+    --ink: #1E2433;
+    --ink-soft: #5A6172;
+    --brass: #A9803F;
+    --brass-light: #C9A45F;
+    --rule: #D8D2C3;
+    --placed: #2F6F4E;
+    --placed-bg: #E7F0EA;
+    --notplaced: #A5432B;
+    --notplaced-bg: #F5E8E3;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Header ---------- */
+  header.masthead{
+    background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color: #EFEAE0;
+    padding: 40px 32px 28px;
+    border-bottom: 3px solid var(--brass);
+  }
+  .masthead-inner{
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .crest{
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    border: 2px solid var(--brass-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Source Serif 4', serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--brass-light);
+    background: rgba(255,255,255,0.03);
+  }
+  .masthead-text .college-name{
+    font-family: 'Source Serif 4', serif;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.2px;
+    margin: 0;
+  }
+  .masthead-text .dept-line{
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #B9BFCC;
+  }
+  .masthead-title{
+    max-width: 980px;
+    margin: 22px auto 0;
+    font-family: 'Source Serif 4', serif;
+    font-size: 34px;
+    font-weight: 600;
+    border-top: 1px solid rgba(255,255,255,0.14);
+    padding-top: 18px;
+  }
+
+  /* ---------- Stats ledger ---------- */
+  .stats-bar{
+    max-width: 980px;
+    margin: -1px auto 0;
+    display: flex;
+    background: var(--paper-panel);
+    border: 1px solid var(--rule);
+    border-top: none;
+  }
+  .stat{
+    flex: 1;
+    padding: 18px 24px;
+    text-align: center;
+    border-right: 1px solid var(--rule);
+  }
+  .stat:last-child{ border-right: none; }
+  .stat .num{
+    font-family: 'Source Serif 4', serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--navy);
+  }
+  .stat.placed .num{ color: var(--placed); }
+  .stat.notplaced .num{ color: var(--notplaced); }
+  .stat .label{
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Layout ---------- */
+  main{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 36px 32px 64px;
+  }
+
+  section.panel{
+    background: var(--paper-panel);
+    border: 1px solid var(--rule);
+    margin-bottom: 34px;
+  }
+  .panel-head{
+    display:flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .panel-head h2{
+    font-family: 'Source Serif 4', serif;
+    font-size: 19px;
+    margin: 0;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .panel-head .hint{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Form ---------- */
+  form#studentForm{
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px 20px;
+  }
+  .field{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .field input, .field select{
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .field input:focus, .field select:focus{
+    outline: none;
+    border-color: var(--brass);
+    background: #fff;
+  }
+  .field.error input, .field.error select{
+    border-color: var(--notplaced);
+  }
+  .field .err-msg{
+    font-size: 11.5px;
+    color: var(--notplaced);
+    min-height: 14px;
+  }
+
+  .form-actions{
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px dashed var(--rule);
+    margin-top: 4px;
+  }
+  .form-note{
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  button.primary{
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.2px;
+    color: #fff;
+    background: var(--navy);
+    border: 1px solid var(--navy);
+    padding: 11px 24px;
+    cursor: pointer;
+    transition: background .15s ease, transform .1s ease;
+  }
+  button.primary:hover{
+    background: var(--navy-deep);
+  }
+  button.primary:active{ transform: translateY(1px); }
+
+  /* ---------- Table ---------- */
+  .table-wrap{ overflow-x: auto; }
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  thead th{
+    text-align: left;
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  tbody td{
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  tbody tr:hover{ background: #FBFAF6; }
+  tbody tr:last-child td{ border-bottom: none; }
+  td.reg{ color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  td.cgpa{ font-variant-numeric: tabular-nums; }
+
+  .pill{
+    display: inline-block;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .pill.placed{ background: var(--placed-bg); color: var(--placed); border-color: #C6DECF; }
+  .pill.notplaced{ background: var(--notplaced-bg); color: var(--notplaced); border-color: #E6C7BC; }
+
+  button.delete-btn{
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--notplaced);
+    background: transparent;
+    border: 1px solid var(--notplaced);
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  button.delete-btn:hover{
+    background: var(--notplaced);
+    color: #fff;
+  }
+
+  .empty-row td{
+    text-align: center;
+    color: var(--ink-soft);
+    padding: 34px;
+    font-style: italic;
+  }
+
+  footer.foot{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 32px 40px;
+    color: var(--ink-soft);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 720px){
+    form#studentForm{ grid-template-columns: 1fr 1fr; }
+    .stats-bar{ flex-wrap: wrap; }
+    .stat{ flex: 1 1 50%; border-bottom: 1px solid var(--rule); }
+    .masthead-title{ font-size: 26px; }
+  }
+  @media (max-width: 480px){
+    form#studentForm{ grid-template-columns: 1fr; }
+    .form-actions{ flex-direction: column; align-items: stretch; gap: 10px; }
+    button.primary{ width: 100%; }
+    .masthead-inner{ gap: 14px; }
+    .college-name{ font-size: 21px !important; }
+    thead th:nth-child(3), tbody td:nth-child(3){ display: none; } /* hide department on very small screens */
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="crest">JS</div>
+    <div class="masthead-text">
+      <p class="college-name">Jai Shriram Engineering College</p>
+      <p class="dept-line">Training &amp; Placement Cell</p>
+    </div>
+  </div>
+  <h1 class="masthead-title">Student Placement Dashboard</h1>
+</header>
+
+<div class="stats-bar">
+  <div class="stat">
+    <div class="num" id="statTotal">0</div>
+    <div class="label">Total students</div>
+  </div>
+  <div class="stat placed">
+    <div class="num" id="statPlaced">0</div>
+    <div class="label">Placed</div>
+  </div>
+  <div class="stat notplaced">
+    <div class="num" id="statNotPlaced">0</div>
+    <div class="label">Not placed</div>
+  </div>
+</div>
+
+<main>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Register a student</h2>
+      <span class="hint">All fields required</span>
+    </div>
+    <form id="studentForm" novalidate>
+      <div class="field" id="f-regno">
+        <label for="regno">Register number</label>
+        <input type="text" id="regno" placeholder="e.g. 103" inputmode="numeric">
+        <span class="err-msg"></span>
+      </div>
+
+      <div class="field" id="f-name">
+        <label for="name">Student name</label>
+        <input type="text" id="name" placeholder="e.g. Kavitha Rao">
+        <span class="err-msg"></span>
+      </div>
+
+      <div class="field" id="f-dept">
+        <label for="dept">Department</label>
+        <select id="dept">
+          <option value="">Select department</option>
+          <option value="CSE">CSE</option>
+          <option value="AIDS">AIDS</option>
+          <option value="EEE">EEE</option>
+          <option value="MECH">MECH</option>
+          <option value="CIVIL">CIVIL</option>
+          <option value="IT">IT</option>
+        </select>
+        <span class="err-msg"></span>
+      </div>
+
+      <div class="field" id="f-cgpa">
+        <label for="cgpa">CGPA (0&ndash;10)</label>
+        <input type="number" id="cgpa" placeholder="e.g. 8.4" step="0.01" min="0" max="10">
+        <span class="err-msg"></span>
+      </div>
+
+      <div class="field" id="f-status">
+        <label for="status">Placement status</label>
+        <select id="status">
+          <option value="">Select status</option>
+          <option value="Placed">Placed</option>
+          <option value="Not Placed">Not Placed</option>
+        </select>
+        <span class="err-msg"></span>
+      </div>
+
+      <div class="field" style="justify-content:flex-end;">
+        <button type="submit" class="primary" style="width:100%;">Add student</button>
+      </div>
+
+      <div class="form-actions">
+        <span class="form-note">Records are kept for this session only.</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Student records</h2>
+      <span class="hint" id="rowCount">0 records</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Register No</th>
+            <th>Student Name</th>
+            <th>Department</th>
+            <th>CGPA</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="studentTableBody">
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">Training &amp; Placement Cell &middot; Internal dashboard for record keeping</footer>
+
+<script>
+  let students = [
+    { regno: "101", name: "Vin Diesel", dept: "CSE", cgpa: 8.5, status: "Placed" },
+    { regno: "102", name: "Cillian Murphy", dept: "AIDS", cgpa: 9.0, status: "Not Placed" }
+  ];
+
+  const tbody = document.getElementById('studentTableBody');
+  const form = document.getElementById('studentForm');
+  const rowCount = document.getElementById('rowCount');
+
+  const fields = {
+    regno: document.getElementById('regno'),
+    name: document.getElementById('name'),
+    dept: document.getElementById('dept'),
+    cgpa: document.getElementById('cgpa'),
+    status: document.getElementById('status')
+  };
+
+  function clearErrors(){
+    Object.keys(fields).forEach(key => {
+      const wrap = document.getElementById('f-' + key);
+      wrap.classList.remove('error');
+      wrap.querySelector('.err-msg').textContent = '';
+    });
+  }
+
+  function setError(key, msg){
+    const wrap = document.getElementById('f-' + key);
+    wrap.classList.add('error');
+    wrap.querySelector('.err-msg').textContent = msg;
+  }
+
+  function validate(){
+    clearErrors();
+    let valid = true;
+
+    const regno = fields.regno.value.trim();
+    const name = fields.name.value.trim();
+    const dept = fields.dept.value;
+    const cgpaRaw = fields.cgpa.value.trim();
+    const status = fields.status.value;
+
+    if(!regno){ setError('regno', 'Required'); valid = false; }
+    else if(students.some(s => s.regno === regno)){ setError('regno', 'Already exists'); valid = false; }
+
+    if(!name){ setError('name', 'Required'); valid = false; }
+    if(!dept){ setError('dept', 'Required'); valid = false; }
+    if(!status){ setError('status', 'Required'); valid = false; }
+
+    if(!cgpaRaw){
+      setError('cgpa', 'Required'); valid = false;
+    } else {
+      const cgpa = parseFloat(cgpaRaw);
+      if(isNaN(cgpa)){ setError('cgpa', 'Must be a number'); valid = false; }
+      else if(cgpa < 0 || cgpa > 10){ setError('cgpa', 'Must be 0–10'); valid = false; }
+    }
+
+    return valid;
+  }
+
+  function addStudent(e){
+    e.preventDefault();
+    if(!validate()) return;
+
+    students.push({
+      regno: fields.regno.value.trim(),
+      name: fields.name.value.trim(),
+      dept: fields.dept.value,
+      cgpa: parseFloat(fields.cgpa.value.trim()),
+      status: fields.status.value
+    });
+
+    form.reset();
+    clearErrors();
+    render();
+  }
+
+  function deleteStudent(regno){
+    students = students.filter(s => s.regno !== regno);
+    render();
+  }
+
+  function render(){
+    tbody.innerHTML = '';
+
+    if(students.length === 0){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No students registered yet.</td></tr>';
+    } else {
+      students.forEach(s => {
+        const tr = document.createElement('tr');
+        const pillClass = s.status === 'Placed' ? 'placed' : 'notplaced';
+        tr.innerHTML = `
+          <td class="reg">${s.regno}</td>
+          <td>${s.name}</td>
+          <td>${s.dept}</td>
+          <td class="cgpa">${s.cgpa.toFixed(2)}</td>
+          <td><span class="pill ${pillClass}">${s.status}</span></td>
+          <td><button class="delete-btn" data-regno="${s.regno}">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', () => deleteStudent(btn.dataset.regno));
+    });
+
+    const total = students.length;
+    const placed = students.filter(s => s.status === 'Placed').length;
+    const notPlaced = total - placed;
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statPlaced').textContent = placed;
+    document.getElementById('statNotPlaced').textContent = notPlaced;
+    rowCount.textContent = total + (total === 1 ? ' record' : ' records');
+  }
+
+  form.addEventListener('submit', addStudent);
+
+  render();
+</script>
+
+</body>
+</html>
